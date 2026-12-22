@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Is the mountain out?",
+  "version": "1.0.0",
+  "description": "Shows if Mount Rainier is visible from Seattle right now, with a YES / MAY / NO badge on the toolbar.",
+
+  "action": {
+    "default_popup": "extension/popup.html",
+    "default_title": "Is the mountain out?",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "background": {
+    "service_worker": "extension/background.js"
+  },
+
+  "permissions": ["alarms"],
+  "host_permissions": ["https://api.open-meteo.com/*"]
+}

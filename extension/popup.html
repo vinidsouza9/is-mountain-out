@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Is the mountain out?</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<!-- Like the website, the body class (yes, maybe, no, night, error) controls the colors -->
+<body class="loading">
+
+  <!-- Photo strip at the top. Fog fades in over it when the mountain is hidden. -->
+  <div class="header" aria-hidden="true">
+    <div class="photo"></div>
+    <div class="fog"></div>
+  </div>
+
+  <main class="card">
+    <div class="top-row">
+      <h1 class="question">Is the mountain out?</h1>
+      <span class="badge">Checking</span>
+    </div>
+
+    <div aria-live="polite">
+      <p class="answer">Looking southeast…</p>
+      <p class="subline">Checking the sky between Seattle and Rainier.</p>
+    </div>
+
+    <ul class="readings" aria-label="Cloud cover between Seattle and Rainier"></ul>
+
+    <div class="visit" hidden>
+      <span class="visit-dot" aria-hidden="true"></span>
+      <div>
+        <p class="visit-label">Visiting Rainier?</p>
+        <p class="visit-text"></p>
+      </div>
+    </div>
+
+    <p class="time"></p>
+  </main>
+
+  <!--
+    Extensions don't allow inline scripts, so the code is in separate files.
+    ../shared/weather.js first (shared logic, also used by the website),
+    then popup.js (screen code).
+  -->
+  <script src="../shared/weather.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

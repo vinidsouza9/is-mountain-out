@@ -1,0 +1,168 @@
+/* Same font and colors as the website, sized for a small popup.
+   Fonts and images are shared with the website, so paths start with ../ */
+
+@font-face { font-family: "Jakarta"; src: url("../fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Jakarta"; src: url("../fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Jakarta"; src: url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Jakarta"; src: url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+
+
+/* ---------- Variables (changed per answer below) ---------- */
+:root {
+  --bg: #ffffff;
+  --ink: #15233b;
+  --ink-soft: #55657a;
+  --tile: #f2f4f7;
+  --track: #e2e6ec;
+  --accent: #2f80ed;
+  --accent-soft: rgba(47, 128, 237, 0.12);
+  --fog-opacity: 0;
+  --photo-filter: saturate(1.1);
+}
+
+body.yes   { --accent: #1a9e6a; --accent-soft: rgba(26, 158, 106, 0.12); --photo-filter: saturate(1.25); }
+body.maybe { --accent: #d9821e; --accent-soft: rgba(217, 130, 30, 0.13); --fog-opacity: 0.6; --photo-filter: blur(1px); }
+body.no    { --accent: #5d6f84; --accent-soft: rgba(93, 111, 132, 0.13); --fog-opacity: 0.9; --photo-filter: blur(2px) saturate(0.85); }
+body.error { --accent: #d0574b; --accent-soft: rgba(208, 87, 75, 0.12); --fog-opacity: 0.4; }
+
+/* Night: dark popup with an evening tint on the photo */
+body.night {
+  --bg: #121834;
+  --ink: #eef1ff;
+  --ink-soft: #aab3d6;
+  --tile: rgba(255, 255, 255, 0.07);
+  --track: rgba(255, 255, 255, 0.14);
+  --accent: #8b9cff;
+  --accent-soft: rgba(139, 156, 255, 0.16);
+  --photo-filter: brightness(0.6) saturate(0.9) hue-rotate(10deg);
+}
+
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  width: 360px;            /* popup width. Chrome sizes the popup to fit the body */
+  margin: 0;
+  font: 14px/1.5 "Jakarta", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ---------- Photo strip ---------- */
+.header {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: -6px;             /* hides blurred edges */
+  background: url("../images/header.jpg") center 20% / cover no-repeat;
+  filter: var(--photo-filter);
+}
+
+.fog {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(226, 232, 238, 0.95), rgba(226, 232, 238, 0.75));
+  opacity: var(--fog-opacity);
+}
+
+
+/* ---------- Card ---------- */
+.card {
+  position: relative;
+  margin-top: -18px;       /* card overlaps the photo slightly */
+  padding: 16px 18px 14px;
+  border-radius: 18px 18px 0 0;
+  background: var(--bg);
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.question { margin: 0; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+
+.badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.answer {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.subline { margin: 4px 0 0; color: var(--ink-soft); }
+
+body.loading .answer { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+
+/* ---------- Cloud cards (2 x 2) ---------- */
+.readings {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.readings:empty { display: none; }
+
+.readings li { padding: 8px 10px; border-radius: 10px; background: var(--tile); }
+.readings .label { display: block; font-size: 12px; color: var(--ink-soft); }
+.readings .value { font-size: 16px; font-weight: 700; }
+
+.bar { height: 4px; margin-top: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+
+
+/* ---------- Visiting Rainier? ---------- */
+.visit {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tile);
+}
+
+.visit[hidden] { display: none; }
+
+.visit-dot { flex: none; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #8a97a8; }
+.visit[data-visit="clear"]  .visit-dot { background: #1a9e6a; }
+.visit[data-visit="partly"] .visit-dot { background: #d9821e; }
+.visit[data-visit="wet"]    .visit-dot { background: #4a7fd4; }
+.visit[data-visit="night"]  .visit-dot { background: #8b9cff; }
+
+.visit-label { margin: 0; font-size: 12px; font-weight: 600; }
+.visit-text  { margin: 1px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+
+/* ---------- Footer ---------- */
+.time { margin: 12px 0 0; font-size: 12px; color: var(--ink-soft); }
+.time:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

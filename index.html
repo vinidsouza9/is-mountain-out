@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Makes the page fit phone screens instead of showing a zoomed-out desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is the mountain out?</title>
+  <meta name="description" content="A quick check on whether Mount Rainier is visible from Seattle right now.">
+
+  <!-- Tab icon, the same one the Chrome extension uses -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
+
+  <!-- All styling lives in style.css. The font (Plus Jakarta Sans) is in the fonts/ folder. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!--
+  The body's class controls the whole look of the page.
+  script.js swaps it between: loading, yes, maybe, no, night, error.
+  style.css has a rule for each one.
+-->
+<body class="loading">
+
+  <!--
+    Background scene, stacked in layers (bottom to top):
+    1. .photo  the Rainier photo
+    2. .fog    a gray-white layer that fades in when the mountain is hidden
+    3. .shade  a dark layer at the bottom so the white text is readable
+    aria-hidden tells screen readers to skip it, since it's just decoration.
+  -->
+  <div class="scene" aria-hidden="true">
+    <div class="photo"></div>
+    <div class="fog"></div>
+    <div class="shade"></div>
+  </div>
+
+  <!-- The card with the answer -->
+  <main class="panel">
+    <div class="top-row">
+      <h1 class="question">Is the mountain out?</h1>
+      <!-- Small colored pill with a short status, like "Clear view". Filled by script.js. -->
+      <span class="badge">Checking</span>
+    </div>
+
+    <!--
+      aria-live="polite" makes screen readers announce the answer
+      when script.js updates it, without the user having to look for it.
+    -->
+    <div class="result" aria-live="polite">
+      <p class="answer">Looking southeast…</p>
+      <p class="subline">Checking the sky between Seattle and Rainier.</p>
+    </div>
+
+    <!-- Cloud cards. script.js fills this list with one card per point. -->
+    <ul class="readings" aria-label="Cloud cover between Seattle and Rainier"></ul>
+    <p class="readings-note"></p>
+
+    <!--
+      Second answer for people thinking of driving up.
+      Based only on weather at the mountain. Hidden until script.js fills it.
+    -->
+    <div class="visit" hidden>
+      <span class="visit-dot" aria-hidden="true"></span>
+      <div>
+        <p class="visit-label">Visiting Rainier?</p>
+        <p class="visit-text"></p>
+      </div>
+    </div>
+
+    <div class="footer-row">
+      <!-- "Checked at 8:05 AM..." text, filled in by script.js -->
+      <p class="time"></p>
+      <button class="refresh" type="button">Check again</button>
+    </div>
+  </main>
+
+  <p class="credit">
+    Photo: Mount Rainier from Reflection Lake, by Vineeta.
+    Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.
+  </p>
+
+  <!--
+    Scripts load last so all the HTML above exists before they look for it.
+    shared/weather.js first: the weather rules, also used by the Chrome extension.
+    script.js second: shows the answer on this page.
+  -->
+  <script src="shared/weather.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>

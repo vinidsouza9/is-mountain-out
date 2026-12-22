@@ -1,0 +1,383 @@
+/* =========================================================
+   0. Font
+   Plus Jakarta Sans, stored in the fonts/ folder so it works
+   offline and looks the same on every computer.
+   (Free font, Open Font License. See fonts/LICENSE-OFL.txt)
+   ========================================================= */
+@font-face { font-family: "Jakarta"; src: url("fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Jakarta"; src: url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Jakarta"; src: url("fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Jakarta"; src: url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+
+/* =========================================================
+   1. Variables
+   Colors and photo settings used across the page.
+   Each answer (yes, no, ...) overrides some of these in
+   section 2, and everything that uses them updates on its own.
+   ========================================================= */
+:root {
+  /* Card colors: light frosted glass with dark text, easy to read */
+  --card: rgba(255, 255, 255, 0.82);
+  --card-border: rgba(255, 255, 255, 0.6);
+  --ink: #15233b;          /* main text, a deep navy instead of pure black */
+  --ink-soft: #55657a;     /* labels and small text */
+  --tile: rgba(21, 35, 59, 0.05);   /* background of the cloud cards */
+  --track: rgba(21, 35, 59, 0.1);   /* empty part of the cloud bars */
+
+  /* One color per answer, used for the badge, bars and button */
+  --accent: #2f80ed;
+  --accent-soft: rgba(47, 128, 237, 0.12);  /* faint version for the badge background */
+
+  /* How the photo looks */
+  --fog-opacity: 0;     /* 0 = no fog, 1 = full fog */
+  --blur: 0px;          /* blur on the photo */
+  --brightness: 1;      /* 1 = normal, lower = darker */
+  --saturate: 1.1;      /* above 1 = more vivid colors */
+  --tint: rgba(0, 0, 0, 0);   /* color laid over the photo (used at night) */
+}
+
+/* Makes width/height include padding and border, so sizes are easier to reason about */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* pushes the card to the bottom so the mountain shows on top */
+  font: 16px/1.55 "Jakarta", system-ui, sans-serif;
+  color: var(--ink);
+  background: #9fb8cc;         /* fallback color while the photo loads */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;   /* smoother text on Mac */
+}
+
+
+/* =========================================================
+   2. Answer states
+   script.js puts one of these classes on <body>.
+   Each one sets the accent color and how the photo looks.
+   ========================================================= */
+
+/* Clear day: green for "go look", photo sharp and vivid */
+body.yes {
+  --accent: #1a9e6a;
+  --accent-soft: rgba(26, 158, 106, 0.12);
+  --saturate: 1.25;
+}
+
+/* Some clouds: warm amber, a visible haze over the mountain */
+body.maybe {
+  --accent: #d9821e;
+  --accent-soft: rgba(217, 130, 30, 0.13);
+  --fog-opacity: 0.6;
+  --blur: 1.5px;
+}
+
+/* Hidden (clouds or rain): calm slate gray, thick fog */
+body.no {
+  --accent: #5d6f84;
+  --accent-soft: rgba(93, 111, 132, 0.13);
+  --fog-opacity: 0.9;
+  --blur: 3px;
+  --saturate: 0.85;
+}
+
+/* Night: soft indigo, an evening tint, and a dark card so it isn't glaring */
+body.night {
+  --accent: #8b9cff;
+  --accent-soft: rgba(139, 156, 255, 0.16);
+  --brightness: 0.75;
+  --tint: rgba(18, 26, 80, 0.4);
+
+  --card: rgba(16, 22, 48, 0.72);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --ink: #eef1ff;
+  --ink-soft: #aab3d6;
+  --tile: rgba(255, 255, 255, 0.07);
+  --track: rgba(255, 255, 255, 0.14);
+}
+
+/* Something went wrong: muted red */
+body.error {
+  --accent: #d0574b;
+  --accent-soft: rgba(208, 87, 75, 0.12);
+  --fog-opacity: 0.4;
+  --blur: 1px;
+}
+
+/* While loading, the photo shows normally and the answer pulses (section 4) */
+
+
+/* =========================================================
+   3. Background scene (photo, fog and shade layers)
+   ========================================================= */
+
+/* Pins the whole scene behind the page, filling the screen */
+.scene {
+  position: fixed;
+  inset: 0;          /* top, right, bottom, left all 0 */
+  z-index: -1;       /* behind everything else */
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: -20px;      /* a bit bigger than the screen so blurred edges don't show */
+
+  /* The photo, scaled to cover the screen and anchored at the top
+     so the summit stays above the card. The gradient after it is a
+     fallback if the photo fails to load. */
+  background:
+    url("images/rainier.jpg") 43% top / cover no-repeat,
+    linear-gradient(#bcd3e6, #7d99b0);
+
+  filter: blur(var(--blur)) brightness(var(--brightness)) saturate(var(--saturate));
+  transition: filter 1.2s ease;   /* smooth change when the answer changes */
+}
+
+/* Fog: solid at the top (where the mountain is), fading out by the middle */
+.fog {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(226, 232, 238, 0.97) 0%,
+    rgba(226, 232, 238, 0.9) 40%,
+    rgba(226, 232, 238, 0) 65%
+  );
+  opacity: var(--fog-opacity);
+  transition: opacity 1.2s ease;
+}
+
+/* Shade: only the night tint now. The card is light, so the
+   photo doesn't need darkening for the text to be readable. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  transition: background 1.2s ease;
+}
+
+
+/* =========================================================
+   4. Answer card
+   ========================================================= */
+.panel {
+  width: min(100% - 32px, 560px);   /* full width on phones, max 560px on desktop */
+  margin: 0 auto 14px;              /* centered, a little space above the credit line */
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  backdrop-filter: blur(18px) saturate(1.4);   /* frosted glass: blurs what's behind the card */
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);   /* same thing for Safari */
+  border: 1px solid var(--card-border);
+  box-shadow: 0 20px 50px rgba(15, 30, 50, 0.18);   /* soft lift off the photo */
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+/* Question on the left, badge on the right */
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.question {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* Status pill, like "Clear view" */
+.badge {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  transition: color 0.6s ease, background 0.6s ease;
+}
+
+/* The big answer. clamp() scales it with screen width: at least 30px, at most 42px. */
+.answer {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;   /* slightly tighter, looks cleaner at large sizes */
+}
+
+.subline {
+  margin: 8px 0 0;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+/* While loading, the answer text fades in and out */
+body.loading .answer { animation: pulse 1.6s ease-in-out infinite; }
+
+@keyframes pulse {
+  50% { opacity: 0.4; }
+}
+
+
+/* =========================================================
+   5. Cloud cards
+   ========================================================= */
+.readings {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));   /* 4 equal columns, one per point */
+  gap: 8px;
+}
+
+/* Hide the list until script.js puts cards in it */
+.readings:empty { display: none; }
+
+.readings li {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tile);
+}
+
+.readings .label { display: block; font-size: 13px; color: var(--ink-soft); }
+.readings .value { font-size: 20px; font-weight: 700; }
+
+/* The small bar under each number. Its inner span's width is set by script.js. */
+.bar {
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+  transition: width 0.8s ease;
+}
+
+.readings-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.readings-note:empty { display: none; }
+
+
+/* =========================================================
+   5b. "Visiting Rainier?" line
+   ========================================================= */
+.visit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tile);
+}
+
+/* The hidden attribute normally hides things, but display:flex above
+   would override it, so this puts it back */
+.visit[hidden] { display: none; }
+
+/* Colored dot. Its color depends on the data-visit value set by script.js. */
+.visit-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #8a97a8;
+}
+
+.visit[data-visit="clear"]  .visit-dot { background: #1a9e6a; }  /* green */
+.visit[data-visit="partly"] .visit-dot { background: #d9821e; }  /* amber */
+.visit[data-visit="cloudy"] .visit-dot { background: #8a97a8; }  /* gray */
+.visit[data-visit="wet"]    .visit-dot { background: #4a7fd4; }  /* blue */
+.visit[data-visit="night"]  .visit-dot { background: #8b9cff; }  /* indigo */
+
+.visit-label { margin: 0; font-size: 13px; font-weight: 600; }
+.visit-text  { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+
+/* =========================================================
+   6. Footer row (time + button)
+   ========================================================= */
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;                  /* button drops to its own line on small screens */
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--track);   /* thin divider line */
+}
+
+.time { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+.refresh {
+  min-height: 44px;                 /* big enough to tap easily on a phone */
+  padding: 0 20px;
+  font: 600 15px "Jakarta", system-ui, sans-serif;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;             /* pill shape */
+  cursor: pointer;
+  transition: background 0.6s ease, transform 0.1s;
+}
+
+.refresh:hover { filter: brightness(1.08); }
+.refresh:active { transform: scale(0.97); }            /* little press effect */
+.refresh:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }   /* shows when using the keyboard */
+
+
+/* =========================================================
+   7. Photo credit
+   ========================================================= */
+.credit {
+  margin: 0 auto 12px;
+  padding: 0 16px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);   /* readable over the photo */
+  text-align: center;
+}
+
+.credit a { color: inherit; }
+
+
+/* =========================================================
+   8. Small screens and accessibility
+   ========================================================= */
+@media (max-width: 480px) {
+  .panel { padding: 20px 18px; }
+  .readings .value { font-size: 18px; }
+  .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 2 x 2 on phones */
+}
+
+/* People who turn off animations in their device settings get none here */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Night button: dark text, since white on light indigo is hard to read */
+body.night .refresh { color: #121a40; }
