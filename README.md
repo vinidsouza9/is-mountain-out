@@ -10,6 +10,9 @@ Weather comes from the free [Open-Meteo](https://open-meteo.com/) API. No API ke
 
 Open `index.html` in a browser, or visit the hosted version on GitHub Pages.
 
+https://vinidsouza9.github.io/is-mountain-out/
+
+
 ## Add the Chrome extension
 
 The extension puts a YES / MAY / NO badge on your Chrome toolbar. It updates every 10 minutes, and clicking it opens a small card with the details.
